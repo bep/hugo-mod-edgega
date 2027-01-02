@@ -7,8 +7,6 @@ ga_measurement_id = "G-XXXXJ4EC9B"
 path   = "/a"    # beacon endpoint, used by both the script and the edge handler
 region = "eu"    # Measurement Protocol endpoint: "eu" or "global"
 debug  = false   # enables ?debug=1 diagnostics on the beacon endpoint
-# Publish the edge handler with a build hook: "netlify" or "cloudflare". Requires Hugo >= 0.175.0.
-platform = "netlify"
 ```
 
 These are baked into the bundles at build time, so any of them can be set from the environment, e.g. to enable debugging for a preview deploy:
@@ -21,6 +19,8 @@ With `debug` enabled, `POST {path}?debug=1` reports why a hit was rejected and v
 
 The handler only accepts beacons for pages on the same host as the request (`dl` must match), and rejects browser requests that aren't `same-origin` (`Sec-Fetch-Site`).
 
+With the publish hooks below, all but `path` can also be set in the hook's `params`, e.g. `[build.hooks.publish.ganetlify.params]`. These take precedence.
+
 ## Templates
 
 Include the beacon script in `<head>` on every page:
@@ -31,11 +31,11 @@ Include the beacon script in `<head>` on every page:
 
 ## Netlify setup
 
-Set `platform = "netlify"` and tell Hugo where to publish edge functions:
+Requires Hugo >= 0.175.0. Enable the publish hook:
 
 ```toml
-[build.publishTargets]
-netlify-edge = ".netlify/v1/edge-functions"
+[build.hooks.publish.ganetlify]
+publishDir = ".netlify/v1/edge-functions"
 ```
 
 Then set the `GA_API_SECRET` and `SALT_SECRET` environment variables in Netlify. Their scope must include Functions.
@@ -44,7 +44,11 @@ Add `.netlify` to `.gitignore`.
 
 ## Cloudflare setup
 
-With Hugo >= 0.175.0, set `platform = "cloudflare"` and skip to the `wrangler.toml` setup below.
+With Hugo >= 0.175.0, enable the publish hook and skip to the `wrangler.toml` setup below:
+
+```toml
+[build.hooks.publish.gaworkers]
+```
 
 With older versions, publish the Worker from a template that is always rendered, e.g. `layouts/home.html`:
 

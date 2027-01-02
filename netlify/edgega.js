@@ -3,7 +3,7 @@
 // onto the handler's opts.
 //
 // The static config export (the path) that Netlify requires is appended in
-// layouts/_build/publish-edgega.html.
+// layouts/_build/publish-ganetlify.html.
 import * as params from '@params';
 import { handle } from 'edgega/js/handler.js';
 

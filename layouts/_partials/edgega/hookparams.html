@@ -1,0 +1,7 @@
+{{/* Returns the js.Build params for the publish hooks: site.Params.edgega overlaid with the hook's params.
+The path is also used by the beacon script, so it can only be set in site.Params.edgega. */}}
+{{ $p := merge site.Params.edgega .Params (dict "path" site.Params.edgega.path) }}
+{{ if not $p.ga_measurement_id }}
+	{{ errorf "edgega: missing param ga_measurement_id" }}
+{{ end }}
+{{ return (dict "edgega" $p) }}
