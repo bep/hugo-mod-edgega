@@ -1,0 +1,7 @@
+{{/* Returns the Netlify Edge Function. */}}
+{{ $params := partial "edgega/hookparams.html" . }}
+{{ $opts := dict "format" "esm" "minify" true "params" $params }}
+{{ $js := resources.Get "edgega/netlify/js/edgega.js" | js.Build $opts }}
+{{/* Netlify requires this to be a static literal. */}}
+{{ $config := printf "export const config = %s;" (dict "path" $params.edgega.path | jsonify) }}
+{{ return (resources.FromString "edgega.js" (printf "%s\n%s\n" $js.Content $config)) }}

@@ -19,6 +19,8 @@ With `debug` enabled, `POST {path}?debug=1` reports why a hit was rejected and v
 
 The handler only accepts beacons for pages on the same host as the request (`dl` must match), and rejects browser requests that aren't `same-origin` (`Sec-Fetch-Site`).
 
+With the publish hooks below, all but `path` can also be set in the hook's `params`, e.g. `[build.hooks.publish.ganetlify.params]`. These take precedence.
+
 ## Templates
 
 Include the beacon script in `<head>` on every page:
@@ -27,15 +29,34 @@ Include the beacon script in `<head>` on every page:
 {{ partial "edgega/script.html" . }}
 ```
 
+## Netlify setup
+
+Requires Hugo >= 0.175.0. Enable the publish hook:
+
+```toml
+[build.hooks.publish.ganetlify]
+publishDir = ".netlify/v1/edge-functions"
+```
+
+Then set the `GA_API_SECRET` and `SALT_SECRET` environment variables in Netlify. Their scope must include Functions.
+
+Add `.netlify` to `.gitignore`.
+
 ## Cloudflare setup
 
-Publish the Worker from a template that is always rendered, e.g. `layouts/home.html`:
+With Hugo >= 0.175.0, enable the publish hook and skip to the `wrangler.toml` setup below:
+
+```toml
+[build.hooks.publish.gaworkers]
+```
+
+With older versions, publish the Worker from a template that is always rendered, e.g. `layouts/home.html`:
 
 ```go-html-template
 {{ partialCached "edgega/cloudflare/worker.html" . }}
 ```
 
-The Worker (`_worker.js`) is published as a side effect of this partial, so if no rendered page calls it, there will be no Worker in `public`.
+With the partial, the Worker (`_worker.js`) is published as a side effect, so if no rendered page calls it, there will be no Worker in `public`.
 
 As a shortcut, `edgega/cloudflare/main.html` does both: it publishes the Worker and renders the beacon script. If you include it in the `<head>` of every page, you can skip the two partials above.
 
@@ -58,4 +79,4 @@ wrangler secret put SALT_SECRET
 
 ### .assetsignore
 
-The Worker partial also publishes a `.assetsignore` containing `_worker.js`, so the bundle is not served as a static asset. This will overwrite any `.assetsignore` the site (or another module) provides, e.g. in `static/`. If you need more entries, make sure the final file in `public` also includes `_worker.js`.
+Hugo also publishes a `.assetsignore` containing `_worker.js`, so the bundle is not served as a static asset. This will overwrite any `.assetsignore` the site (or another module) provides, e.g. in `static/`. If you need more entries, make sure the final file in `public` also includes `_worker.js`.
